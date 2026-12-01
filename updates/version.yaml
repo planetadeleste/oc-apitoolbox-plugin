@@ -231,3 +231,5 @@ v2.0.31:
 v2.0.32:
   - "Add castToFloat helper method on AbstractDtoDomain"
   - "Add lightweight unpaginated list method with DTO field projection"
+v2.0.33:
+  - "Allow nullable locale type in tr helper function"

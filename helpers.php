@@ -39,7 +39,7 @@ if (!function_exists('tr')) {
      *
      * @return string
      */
-    function tr(string $message, array $options = [], string $locale = null): string
+    function tr(string $message, array $options = [], ?string $locale = null): string
     {
         return \PlanetaDelEste\ApiToolbox\Classes\Helper\ApiHelper::tr($message, $options, $locale);
     }
