@@ -233,3 +233,5 @@ v2.0.32:
   - "Add lightweight unpaginated list method with DTO field projection"
 v2.0.33:
   - "Allow nullable locale type in tr helper function"
+v2.0.34:
+  - "Improve exception logging safety and add strict types in ApiException"

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace PlanetaDelEste\ApiToolbox\Classes\Api;
 
 use Arr;
@@ -11,9 +13,9 @@ use Throwable;
 class ApiException
 {
     /**
-     * @param \Throwable|mixed $obException
-     * @param int              $iStatus
-     * @param bool             $translate
+     * @param mixed $obException
+     * @param int   $iStatus
+     * @param bool  $translate
      *
      * @return JsonResponse
      */
@@ -23,7 +25,7 @@ class ApiException
 
         Result::setFalse();
 
-        $message = $obException instanceof \Throwable
+        $message = $obException instanceof Throwable
             ? $obException->getMessage()
             : (string) $obException;
 
@@ -50,15 +52,19 @@ class ApiException
         return response()->json(Result::get(), $iStatus);
     }
 
+    /**
+     * @param mixed $obException
+     *
+     * @return void
+     */
     protected static function logExceptionSafely(mixed $obException): void
     {
         try {
-            trace_log($obException);
-
+            // Do not dump the throwable: its trace arguments can retain the entire model graph.
             if ($obException instanceof Throwable) {
                 Log::error('API exception handled', [
                     'class'   => $obException::class,
-                    'message' => $obException->getMessage(),
+                    'message' => mb_strcut($obException->getMessage(), 0, 4096, 'UTF-8'),
                     'code'    => $obException->getCode(),
                     'file'    => $obException->getFile(),
                     'line'    => $obException->getLine(),
@@ -68,15 +74,21 @@ class ApiException
             }
 
             Log::error('API exception handled (non-throwable)', [
-                'exception' => is_scalar($obException) || null === $obException
-                    ? $obException
-                    : get_debug_type($obException),
+                'exception' => is_string($obException)
+                    ? mb_strcut($obException, 0, 4096, 'UTF-8')
+                    : (is_scalar($obException) || null === $obException ? $obException : get_debug_type($obException)),
             ]);
         } catch (Throwable) {
             // Evitar que un error al loguear bloquee la respuesta de la API
         }
     }
 
+    /**
+     * @param mixed $obException
+     * @param int   $defaultStatus
+     *
+     * @return int
+     */
     protected static function resolveStatusCode(mixed $obException, int $defaultStatus): int
     {
         if ($obException instanceof Throwable) {
